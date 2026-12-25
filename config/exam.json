@@ -1,0 +1,46 @@
+{
+  "questions": [
+    {
+      "id": "codes",
+      "prompt": "What are the five 10-codes you would usually utilize while on duty, and what do they mean?",
+      "points": 5,
+      "style": "paragraph"
+    },
+    {
+      "id": "radio",
+      "prompt": "In simple words, how would you utilize 10-codes to communicate a traffic stop over the radio?",
+      "points": 1,
+      "style": "paragraph"
+    },
+    {
+      "id": "stop",
+      "prompt": "In your own words, provide a step-by-step explanation on how to do a routine traffic stop.",
+      "points": 2,
+      "style": "paragraph"
+    },
+    {
+      "id": "arrest",
+      "prompt": "In your own words, provide a step-by-step explanation on how to do an arrest.",
+      "points": 2,
+      "style": "paragraph"
+    },
+    {
+      "id": "frp",
+      "prompt": "What are the LEO FRP speeds while responding to 32s/initiating a traffic stop?",
+      "points": 1,
+      "style": "short"
+    },
+    {
+      "id": "honesty",
+      "prompt": "By signing your Roblox username, you agree that you have not used any outside sources like ChatGPT (Artificial Intelligence), Google (Internet), or anyone's help.",
+      "points": 0,
+      "style": "short"
+    },
+    {
+      "id": "notify",
+      "prompt": "After submitting your exam, DM a Lieutenant+ informing them that you have submitted your exam. Type your acknowledgement.",
+      "points": 0,
+      "style": "short"
+    }
+  ]
+}

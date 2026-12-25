@@ -1406,3 +1406,61 @@ class Database:
             "UPDATE trials SET status = 'ended' WHERE id = ?",
             (trial_id,),
         )
+
+    async def get_training(self, guild_id: int, discord_id: int):
+        return await self.fetchone(
+            "SELECT * FROM training_progress WHERE guild_id = ? AND discord_id = ?",
+            (str(guild_id), str(discord_id)),
+        )
+
+    async def save_training(self, guild_id: int, discord_id: int, **fields: Any) -> None:
+        current = await self.get_training(guild_id, discord_id)
+        fields["updated_at"] = now_ts()
+        if current is None:
+            columns = ["guild_id", "discord_id", *fields.keys()]
+            values = [str(guild_id), str(discord_id), *fields.values()]
+            placeholders = ", ".join("?" * len(columns))
+            await self.execute(
+                f"INSERT INTO training_progress ({', '.join(columns)}) VALUES ({placeholders})",
+                values,
+            )
+            return
+        assignments = ", ".join(f"{key} = ?" for key in fields)
+        await self.execute(
+            f"UPDATE training_progress SET {assignments} WHERE guild_id = ? AND discord_id = ?",
+            (*fields.values(), str(guild_id), str(discord_id)),
+        )
+
+    async def latest_exam(self, guild_id: int, discord_id: int):
+        return await self.fetchone(
+            """
+            SELECT * FROM training_exams
+            WHERE guild_id = ? AND discord_id = ?
+            ORDER BY id DESC LIMIT 1
+            """,
+            (str(guild_id), str(discord_id)),
+        )
+
+    async def create_exam(self, guild_id: int, discord_id: int, username: str, roblox: str, rp_name: str, trainer: str, answers_json: str) -> int:
+        cur = await self.execute(
+            """
+            INSERT INTO training_exams (
+                guild_id, discord_id, username, roblox, rp_name, trainer, answers_json, status, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?)
+            """,
+            (str(guild_id), str(discord_id), username, roblox, rp_name, trainer, answers_json, now_ts()),
+        )
+        return int(cur.lastrowid)
+
+    async def get_exam(self, exam_id: int):
+        return await self.fetchone("SELECT * FROM training_exams WHERE id = ?", (exam_id,))
+
+    async def review_exam(self, exam_id: int, status: str, reviewer_id: int, reviewer_name: str, reason: str | None) -> None:
+        await self.execute(
+            """
+            UPDATE training_exams
+            SET status = ?, reviewer_id = ?, reviewer_name = ?, reviewed_at = ?, reason = ?
+            WHERE id = ? AND status = 'pending'
+            """,
+            (status, str(reviewer_id), reviewer_name, now_ts(), reason, exam_id),
+        )
