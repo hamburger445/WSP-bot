@@ -72,6 +72,13 @@ COG_MODULES = [
 ]
 
 
+def _command_prefix(bot: WSPBot, message: discord.Message) -> list[str]:
+    """Mentions go to the assistant. Without it, they still work as a command prefix."""
+    if bot.settings.gemini_api_key:
+        return ["?", "-"]
+    return commands.when_mentioned_or("?", "-")(bot, message)
+
+
 class WSPBot(commands.Bot):
     def __init__(self, settings: Settings, db: Database) -> None:
         intents = discord.Intents.default()
@@ -79,7 +86,7 @@ class WSPBot(commands.Bot):
         intents.members = False
         intents.message_content = True
         super().__init__(
-            command_prefix=commands.when_mentioned_or("?", "-"),
+            command_prefix=_command_prefix,
             intents=intents,
             help_command=None,
             case_insensitive=True,
