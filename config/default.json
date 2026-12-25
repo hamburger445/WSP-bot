@@ -65,6 +65,7 @@
   "channels": {
     "promotions": "",
     "loa": "1313115564889079859",
+    "loa_log": "1313115577879101451",
     "quota": "",
     "shift_log": "",
     "notifications": "",
@@ -75,8 +76,7 @@
     "academy_log": "1548907083288551450",
     "trial": "1548907083288551450",
     "fastpass": "1240887220043255903",
-    "spam_trap": "1557906824391565432",
-    "duty_tracker": "1240078977020727337"
+    "spam_trap": "1557906824391565432"
   },
   "categories": {
     "command": "",

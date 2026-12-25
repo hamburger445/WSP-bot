@@ -67,16 +67,7 @@ COG_MODULES = [
     "wsp.cogs.academy",
     "wsp.cogs.spamtrap",
     "wsp.cogs.rolecolor",
-    "wsp.cogs.duty_tracker",
-    "wsp.cogs.assistant",
 ]
-
-
-def _command_prefix(bot: WSPBot, message: discord.Message) -> list[str]:
-    """Mentions go to the assistant. Without it, they still work as a command prefix."""
-    if bot.settings.gemini_api_key:
-        return ["?", "-"]
-    return commands.when_mentioned_or("?", "-")(bot, message)
 
 
 class WSPBot(commands.Bot):
@@ -86,7 +77,7 @@ class WSPBot(commands.Bot):
         intents.members = False
         intents.message_content = True
         super().__init__(
-            command_prefix=_command_prefix,
+            command_prefix=("?", "-"),
             intents=intents,
             help_command=None,
             case_insensitive=True,
@@ -103,12 +94,11 @@ class WSPBot(commands.Bot):
     async def setup_hook(self) -> None:
         from wsp.views.shifts import ShiftControlButton, ShiftMenuView
         from wsp.views.academy import AcademyStickyView
-        from wsp.views.duty_tracker import DutyControlButton
         from wsp.cogs.loa import DenyLOAButton, ApproveLOAButton
 
         self.add_view(ShiftMenuView())
         self.add_view(AcademyStickyView())
-        self.add_dynamic_items(ShiftControlButton, DutyControlButton, ApproveLOAButton, DenyLOAButton)
+        self.add_dynamic_items(ShiftControlButton, ApproveLOAButton, DenyLOAButton)
         self.tree.on_error = self.on_app_command_error
 
         for module in COG_MODULES:
@@ -451,6 +441,7 @@ _LOG_CHANNEL_NAMES: dict[str, tuple[str, ...]] = {
     "promotions": ("promotions", "promotion-log", "promotion-logs"),
     "quota": ("quota", "quota-log", "quota-logs"),
     "audit_log": ("audit-log", "audit-logs"),
+    "loa_log": ("loa-log", "loa-logs"),
     "loa": ("loa", "leave-of-absence", "loa-requests"),
     "trial": ("trial", "trial-log", "trial-logs"),
     "academy_log": ("academy-log", "academy-logs"),

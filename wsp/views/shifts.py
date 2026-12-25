@@ -285,7 +285,6 @@ async def begin_shift(
         color=COLOR_SUCCESS,
     )
     add_fields(log_embed, [("Shift", f"#{shift_id}", True), ("Started", ts(now_ts()), True)])
-    await _refresh_duty_tracker(bot, guild)
     return ShiftResult(notice=notice, log=log_embed, shift_id=shift_id)
 
 
@@ -326,7 +325,6 @@ async def complete_shift(bot: WSPBot, guild: discord.Guild, member: discord.Memb
         color=COLOR_NAVY,
     )
     add_fields(log_embed, [("Started", ts(row["start_time"]), True), ("Ended", ts(end), True)])
-    await _refresh_duty_tracker(bot, guild)
     return ShiftResult(notice=notice, log=log_embed, duration=duration, shift_id=int(row["id"]))
 
 
@@ -350,7 +348,6 @@ async def pause_shift(bot: WSPBot, guild: discord.Guild, member: discord.Member,
     if actor.id != member.id:
         notice.add_field(name="Paused by", value=actor.mention, inline=True)
     log_embed = base_embed("Shift paused", f"{member.mention} paused shift `#{row['id']}`.", color=COLOR_NAVY)
-    await _refresh_duty_tracker(bot, guild)
     return ShiftResult(notice=notice, log=log_embed, shift_id=int(row["id"]))
 
 
@@ -380,7 +377,6 @@ async def resume_shift(bot: WSPBot, guild: discord.Guild, member: discord.Member
     if actor.id != member.id:
         notice.add_field(name="Resumed by", value=actor.mention, inline=True)
     log_embed = base_embed("Shift resumed", f"{member.mention} resumed shift `#{row['id']}`.", color=COLOR_SUCCESS)
-    await _refresh_duty_tracker(bot, guild)
     return ShiftResult(notice=notice, log=log_embed, shift_id=int(row["id"]))
 
 
@@ -494,9 +490,6 @@ async def _finish_shift_action(
         row = await bot.db.active_shift(guild.id, interaction.user.id)
         status = row["status"] if row else None
         title = _message_title(interaction)
-        if title == "Duty tracker":
-            await reply_interaction(interaction, notice)
-            return
         if title in {"Your shift", "Shift controls"} or title.startswith("Shift Management"):
             embeds: list[discord.Embed]
             view: ShiftActionView
@@ -544,12 +537,6 @@ async def _refresh_duty_board_message(interaction: discord.Interaction) -> None:
         await interaction.message.edit(embed=embed, view=ShiftMenuView())
     except discord.HTTPException:
         pass
-
-
-async def _refresh_duty_tracker(bot: WSPBot, guild: discord.Guild) -> None:
-    from wsp.views.duty_tracker import refresh_duty_tracker
-
-    await refresh_duty_tracker(bot, guild)
 
 
 def _message_title(interaction: discord.Interaction) -> str:

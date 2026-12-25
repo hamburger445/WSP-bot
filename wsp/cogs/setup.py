@@ -47,6 +47,7 @@ RANK_BIND = [
 CHANNEL_SPECS = [
     ("promotions", "Promotion and demotion notices"),
     ("loa", "Leave of absence requests"),
+    ("loa_log", "Leave of absence log"),
     ("quota", "Quota reminders and reports"),
     ("shift_log", "Shift start, pause, and end logs"),
     ("notifications", "Department notifications"),
@@ -89,6 +90,7 @@ WIZARD_STEPS: list[WizardStep] = [
     WizardStep("channel", "notifications", "Where do you want department notifications to go?"),
     WizardStep("channel", "promotions", "Where do you want promotion notices to go?"),
     WizardStep("channel", "loa", "Where do you want LOA requests to go?"),
+    WizardStep("channel", "loa_log", "Where do you want LOA logs to go?"),
     WizardStep("channel", "quota", "Where do you want quota reports to go?"),
 ]
 

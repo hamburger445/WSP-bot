@@ -44,6 +44,46 @@ async def strip_managed_roles(member: discord.Member, cfg, reason: str = "WSP te
     return removed
 
 
+def _find_role(guild: discord.Guild, role_name: str) -> discord.Role | None:
+    wanted = (role_name or "").strip().casefold()
+    if not wanted:
+        return None
+    roles = [role for role in guild.roles if role.id != guild.id and not role.managed]
+    for role in roles:
+        if role.name.casefold() == wanted:
+            return role
+    matches = [role for role in roles if wanted in role.name.casefold()]
+    if len(matches) == 1:
+        return matches[0]
+    return None
+
+
+async def set_member_role(guild: discord.Guild, member: discord.Member, role_name: str, *, give: bool) -> str:
+    role = _find_role(guild, role_name)
+    if role is None:
+        return "Not found"
+    live = await fetch_live_member(guild, member.id)
+    if live is not None:
+        member = live
+    if give and role.id in member_role_ids(member):
+        return f"{member.mention} already has {role.mention}."
+    if not give and role.id not in member_role_ids(member):
+        return f"{member.mention} does not have {role.mention}."
+    added, removed = await apply_role_changes(
+        member,
+        add=[role] if give else [],
+        remove=[] if give else [role],
+        reason="WSP role update",
+    )
+    if give and added == 0:
+        return "Could not update roles."
+    if not give and removed == 0:
+        return "Could not update roles."
+    if give:
+        return f"Gave {member.mention} {role.mention}."
+    return f"Removed {role.mention} from {member.mention}."
+
+
 async def change_rank(
     bot: WSPBot,
     guild: discord.Guild,
@@ -282,9 +322,6 @@ async def reset_shift_data(bot: WSPBot, guild: discord.Guild, actor: discord.abc
         "command_log",
         base_embed("Shift data reset", f"{actor.mention} reset shift data."),
     )
-    from wsp.views.duty_tracker import refresh_duty_tracker
-
-    await refresh_duty_tracker(bot, guild)
     return deleted
 
 
@@ -354,8 +391,7 @@ async def decide_loa_record(
     embed = success_embed(f"LOA {status}", f"<@{row['discord_id']}> • `{loa_id}`")
     if note:
         embed.add_field(name="Note", value=note, inline=False)
-    await bot.notify(guild, "loa", embed)
-    await bot.notify(guild, "notifications", embed)
+    await bot.notify(guild, "loa_log", embed)
     member = await bot.fetch_guild_user(guild, int(row["discord_id"]))
     if status == "approved":
         member_embed = success_embed("Leave approved", f"Your LOA `#{loa_id}` is approved.")
@@ -394,9 +430,6 @@ async def end_active_shift(bot: WSPBot, guild: discord.Guild, discord_id: int) -
             f"<@{discord_id}> shift `#{row['id']}` closed after **{format_duration(duration)}** (termination).",
         ),
     )
-    from wsp.views.duty_tracker import refresh_duty_tracker
-
-    await refresh_duty_tracker(bot, guild)
 
 
 async def start_member_trial(

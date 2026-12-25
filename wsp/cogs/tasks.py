@@ -144,7 +144,7 @@ class ScheduledTasks(commands.Cog):
                 if guild:
                     await self.bot.notify(
                         guild,
-                        "loa",
+                        "loa_log",
                         base_embed("LOA ended", f"{mention_or_id(guild, row['discord_id'])} is back on the duty roster."),
                     )
             if guild:

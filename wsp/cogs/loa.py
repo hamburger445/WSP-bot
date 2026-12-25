@@ -374,8 +374,7 @@ async def _announce_loa(
     member: discord.Member,
     dm_text: str,
 ) -> None:
-    await bot.notify(guild, "loa", embed)
-    await bot.notify(guild, "hr_log", embed)
+    await bot.notify(guild, "loa_log", embed)
     await bot.try_dm(member, base_embed("Leave of Absence", dm_text))
 
 
@@ -732,7 +731,7 @@ async def _decide_loa(bot: WSPBot, interaction: discord.Interaction, loa_id: int
             await interaction.message.edit(embed=embed, view=None)
         except discord.HTTPException:
             pass
-    await bot.notify(interaction.guild, "notifications", embed)
+    await bot.notify(interaction.guild, "loa_log", embed)
     if status == "approved":
         member_embed = success_embed(
             "Leave approved",

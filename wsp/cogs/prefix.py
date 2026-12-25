@@ -9,13 +9,12 @@ from discord import app_commands
 from discord.ext import commands
 
 from wsp.constants import PermissionLevel
-from wsp.cogs.assistant import set_member_role
 from wsp.cogs.dashboard import ConfirmShiftResetView, DashboardView, overview_embed
 from wsp.cogs.help import HelpView, _catalog_embed
 from wsp.cogs.quota import Quota, build_quota_report
 from wsp.db import now_ts
 from wsp.embeds import add_fields, base_embed, error_embed, format_duration, success_embed, ts, ts_rel, warning_embed
-from wsp.ops import apply_fastpass, change_rank, complete_member_trial, fire_member, start_member_trial
+from wsp.ops import apply_fastpass, change_rank, complete_member_trial, fire_member, set_member_role, start_member_trial
 from wsp.permissions import is_owner, prefix_has_level, prefix_is_owner, resolve_user_level
 from wsp.utils import (
     current_shift_seconds,

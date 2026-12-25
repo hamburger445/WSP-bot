@@ -62,7 +62,6 @@ class Settings:
         self.github_repo = _env("GITHUB_REPO", "hamburger445/WSP-bot")
         self.github_db_branch = _env("GITHUB_DB_BRANCH", "main")
         self.github_db_path = _env("GITHUB_DB_PATH", "data/wsp.db")
-        self.gemini_api_key = _env("GEMINI_API_KEY")
 
     def ensure_directories(self) -> None:
         self.data_dir.mkdir(parents=True, exist_ok=True)
@@ -231,10 +230,12 @@ class GuildConfig:
         if wanted_command_log and current_command_log != wanted_command_log:
             self.set_path(["channels", "command_log"], wanted_command_log)
             changed = True
-        wanted_duty_tracker = str((defaults.get("channels") or {}).get("duty_tracker") or "")
-        current_duty_tracker = str((self._data.get("channels") or {}).get("duty_tracker") or "")
-        if wanted_duty_tracker and current_duty_tracker != wanted_duty_tracker:
-            self.set_path(["channels", "duty_tracker"], wanted_duty_tracker)
+        wanted_loa_log = str((defaults.get("channels") or {}).get("loa_log") or "")
+        current_loa_log = str((self._data.get("channels") or {}).get("loa_log") or "")
+        if wanted_loa_log and current_loa_log != wanted_loa_log:
+            self.set_path(["channels", "loa_log"], wanted_loa_log)
+            changed = True
+        if (self._data.get("channels") or {}).pop("duty_tracker", None) is not None:
             changed = True
         quota_defaults = defaults.get("quota") or {}
         quota = self._data.setdefault("quota", {})
